@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Scenario parameter sweep</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Scenario parameter sweep</h1>
+
+
+
+<p>This vignette demonstrates how to run an analysis using the
+<code>{ringbp}</code> simulation across multiple scenarios.</p>
+<div class="alert alert-info">
+<p>The functionality included in this vignette was previously in the
+<code>parameter_sweep()</code> function in <code>{ringbp}</code> &lt;=
+v0.1.2. This function has been removed as it is preferred to demonstrate
+the functionality but allow users the flexibility and control to run
+scenarios in whichever way they choose.</p>
+</div>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(ringbp)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">library</span>(data.table)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="co">#&gt; Warning: package &#39;data.table&#39; was built under R version 4.4.3</span></span></code></pre></div>
+<p>The <code>scenario_sim()</code> function is the core function to run
+outbreak simulations using <code>{ringbp}</code>, because it allows
+running the <code>outbreak_model()</code> over multiple replicates.</p>
+<div id="set-up-scenario-parameter-space" class="section level2">
+<h2>Set up scenario parameter space</h2>
+<p>The first step to construct a <code>data.frame</code> (in this
+example we will use a <code>data.table</code>) with a grid of
+parameters, i.e. a parameter space to explore. We use
+<code>expand.grid()</code> to create all the combinations of
+parameters.</p>
+<p>Parameters that are grouped are put into a nested
+<code>data.table</code> to make sure they are coupled and combinations
+of these parameters are not mixed. See <code>delay_group</code> below
+for an example of this.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="co"># Put parameters that are grouped by disease into this data.table</span></span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>scenarios <span class="ot">&lt;-</span> <span class="fu">data.table</span>(</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>  <span class="fu">expand.grid</span>(</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>   <span class="at">delay_group =</span> <span class="fu">list</span>(<span class="fu">data.table</span>(</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>     <span class="at">delay =</span> <span class="fu">c</span>(<span class="st">&quot;SARS&quot;</span>, <span class="st">&quot;Wuhan&quot;</span>),</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>     <span class="at">onset_to_isolation =</span> <span class="fu">c</span>(</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>       \(n) <span class="fu">rweibull</span>(<span class="at">n =</span> n, <span class="at">shape =</span> <span class="fl">1.651524</span>, <span class="at">scale =</span> <span class="fl">4.287786</span>),</span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>       \(n) <span class="fu">rweibull</span>(<span class="at">n =</span> n, <span class="at">shape =</span> <span class="fl">2.305172</span>, <span class="at">scale =</span> <span class="fl">9.483875</span>)</span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>     )</span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a>   )),</span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a>   <span class="at">r0_community =</span> <span class="fu">c</span>(<span class="fl">1.1</span>, <span class="fl">1.5</span>),</span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a>   <span class="at">r0_isolated =</span> <span class="dv">0</span>,</span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a>   <span class="at">disp_community =</span> <span class="fl">0.16</span>,</span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a>   <span class="at">disp_isolated =</span> <span class="dv">1</span>,</span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a>   <span class="at">prop_presymptomatic =</span> <span class="fu">c</span>(<span class="fl">0.01</span>, <span class="fl">0.15</span>),</span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a>   <span class="at">prop_asymptomatic =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.1</span>),</span>
+<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a>   <span class="at">prop_ascertain =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="fl">0.25</span>),</span>
+<span id="cb2-18"><a href="#cb2-18" tabindex="-1"></a>   <span class="at">initial_cases =</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">10</span>),</span>
+<span id="cb2-19"><a href="#cb2-19" tabindex="-1"></a>   <span class="at">quarantine =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb2-20"><a href="#cb2-20" tabindex="-1"></a>   <span class="at">cap_max_days =</span> <span class="dv">365</span>,</span>
+<span id="cb2-21"><a href="#cb2-21" tabindex="-1"></a>   <span class="at">cap_cases =</span> <span class="dv">5000</span></span>
+<span id="cb2-22"><a href="#cb2-22" tabindex="-1"></a> )</span>
+<span id="cb2-23"><a href="#cb2-23" tabindex="-1"></a>)</span></code></pre></div>
+<p>To unnest the <code>data.table</code> in order to sweep across the
+scenarios, a few data manipulation steps are required:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>list_cols <span class="ot">&lt;-</span> <span class="fu">grep</span>(<span class="st">&quot;_group&quot;</span>, <span class="fu">colnames</span>(scenarios), <span class="at">value =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>non_list_cols <span class="ot">&lt;-</span> <span class="fu">setdiff</span>(<span class="fu">colnames</span>(scenarios), list_cols)</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>scenarios <span class="ot">&lt;-</span> scenarios[, <span class="fu">rbindlist</span>(delay_group), by <span class="ot">=</span> <span class="fu">c</span>(non_list_cols)]</span></code></pre></div>
+<p>Lastly in setting up the parameter grid we add a column called
+<code>scenario</code> which is numbered 1 to the total number of
+scenarios; and we add the incubation period to the parameter grid.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>scenarios[, scenario <span class="sc">:=</span>  <span class="dv">1</span><span class="sc">:</span>.N]</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>incub <span class="ot">&lt;-</span> \(n) <span class="fu">rweibull</span>(<span class="at">n =</span> n, <span class="at">shape =</span> <span class="fl">1.65</span>, <span class="at">scale =</span> <span class="fl">4.28</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>scenarios[, incubation_period <span class="sc">:=</span> <span class="fu">rep</span>(<span class="fu">list</span>(incub), .N)]</span></code></pre></div>
+</div>
+<div id="parameter-sweep-across-scenarios" class="section level2">
+<h2>Parameter sweep across scenarios</h2>
+<p>Before we run <code>scenario_sim()</code> across each parameter set,
+we split the scenarios into a list. This makes it easy to loop over the
+resulting list using R functions like <code>lapply()</code>.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>scenario_sims <span class="ot">&lt;-</span> scenarios[, <span class="fu">list</span>(<span class="at">data =</span> <span class="fu">list</span>(.SD)), by <span class="ot">=</span> scenario]</span></code></pre></div>
+<p>For this example we will run 3 replicates for each parameter set. The
+simulation model is stochastic so by running multiple replicates for
+each, we can understand the variance within scenarios. For a
+scientifically robust analysis, the number of replicates should be much
+higher (e.g. 100-1000).</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">3</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">lapply</span>(scenario_sims<span class="sc">$</span>data, \(x, n) {</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>  <span class="fu">scenario_sim</span>(</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>    <span class="at">n =</span> n,</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>    <span class="at">initial_cases =</span> x<span class="sc">$</span>initial_cases,</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>    <span class="at">offspring =</span> <span class="fu">offspring_opts</span>(</span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>      <span class="at">community =</span> \(n) <span class="fu">rnbinom</span>(<span class="at">n =</span> n, <span class="at">mu =</span> x<span class="sc">$</span>r0_community, <span class="at">size =</span> x<span class="sc">$</span>disp_community),</span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a>      <span class="at">isolated =</span> \(n) <span class="fu">rnbinom</span>(<span class="at">n =</span> n, <span class="at">mu =</span> x<span class="sc">$</span>r0_isolated, <span class="at">size =</span> x<span class="sc">$</span>disp_isolated)</span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a>    ),</span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a>    <span class="at">delays =</span> <span class="fu">delay_opts</span>(</span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a>      <span class="at">incubation_period =</span> x<span class="sc">$</span>incubation_period[[<span class="dv">1</span>]],</span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a>      <span class="at">onset_to_isolation =</span> x<span class="sc">$</span>onset_to_isolation[[<span class="dv">1</span>]]</span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a>    ),</span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a>    <span class="at">event_probs =</span> <span class="fu">event_prob_opts</span>(</span>
+<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a>      <span class="at">asymptomatic =</span> x<span class="sc">$</span>prop_asymptomatic,</span>
+<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a>      <span class="at">presymptomatic_transmission =</span> x<span class="sc">$</span>prop_presymptomatic,</span>
+<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a>      <span class="at">symptomatic_traced =</span> x<span class="sc">$</span>prop_ascertain</span>
+<span id="cb6-18"><a href="#cb6-18" tabindex="-1"></a>    ),</span>
+<span id="cb6-19"><a href="#cb6-19" tabindex="-1"></a>    <span class="at">interventions =</span> <span class="fu">intervention_opts</span>(<span class="at">quarantine =</span> x<span class="sc">$</span>quarantine),</span>
+<span id="cb6-20"><a href="#cb6-20" tabindex="-1"></a>    <span class="at">sim =</span> <span class="fu">sim_opts</span>(<span class="at">cap_max_days =</span> x<span class="sc">$</span>cap_max_days, <span class="at">cap_cases =</span> x<span class="sc">$</span>cap_cases)</span>
+<span id="cb6-21"><a href="#cb6-21" tabindex="-1"></a>  )</span>
+<span id="cb6-22"><a href="#cb6-22" tabindex="-1"></a>  },</span>
+<span id="cb6-23"><a href="#cb6-23" tabindex="-1"></a>  <span class="at">n =</span> n</span>
+<span id="cb6-24"><a href="#cb6-24" tabindex="-1"></a>)</span></code></pre></div>
+<p>The output of this parameter sweep is a list of
+<code>data.table</code>s, so to give an idea of what the output looks
+like we show the first 3 scenarios (there are 160 in total). See
+<code>?scenario_sim</code> for more information on the contents of these
+<code>data.table</code>s.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">head</span>(res, <span class="dv">3</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="co">#&gt; [[1]]</span></span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="co">#&gt;        sim  week weekly_cases cumulative effective_r0 cases_per_gen</span></span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="co">#&gt;      &lt;int&gt; &lt;int&gt;        &lt;int&gt;      &lt;int&gt;        &lt;num&gt;        &lt;list&gt;</span></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="co">#&gt;   1:     1     0            5          5    0.9333333      10, 8, 0</span></span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a><span class="co">#&gt;   2:     1     1           10         15    0.9333333      10, 8, 0</span></span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="co">#&gt;   3:     1     2            8         23    0.9333333      10, 8, 0</span></span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a><span class="co">#&gt;   4:     1     3            0         23    0.9333333      10, 8, 0</span></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a><span class="co">#&gt;   5:     1     4            0         23    0.9333333      10, 8, 0</span></span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a><span class="co">#&gt;  ---                                                               </span></span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a><span class="co">#&gt; 155:     3    48            0          5    0.0000000             0</span></span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a><span class="co">#&gt; 156:     3    49            0          5    0.0000000             0</span></span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a><span class="co">#&gt; 157:     3    50            0          5    0.0000000             0</span></span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a><span class="co">#&gt; 158:     3    51            0          5    0.0000000             0</span></span>
+<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a><span class="co">#&gt; 159:     3    52            0          5    0.0000000             0</span></span>
+<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a><span class="co">#&gt; [[2]]</span></span>
+<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a><span class="co">#&gt;        sim  week weekly_cases cumulative effective_r0       cases_per_gen</span></span>
+<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a><span class="co">#&gt;      &lt;int&gt; &lt;int&gt;        &lt;int&gt;      &lt;int&gt;        &lt;num&gt;              &lt;list&gt;</span></span>
+<span id="cb7-20"><a href="#cb7-20" tabindex="-1"></a><span class="co">#&gt;   1:     1     0            5          5    0.5666667             3,2,2,0</span></span>
+<span id="cb7-21"><a href="#cb7-21" tabindex="-1"></a><span class="co">#&gt;   2:     1     1            4          9    0.5666667             3,2,2,0</span></span>
+<span id="cb7-22"><a href="#cb7-22" tabindex="-1"></a><span class="co">#&gt;   3:     1     2            3         12    0.5666667             3,2,2,0</span></span>
+<span id="cb7-23"><a href="#cb7-23" tabindex="-1"></a><span class="co">#&gt;   4:     1     3            0         12    0.5666667             3,2,2,0</span></span>
+<span id="cb7-24"><a href="#cb7-24" tabindex="-1"></a><span class="co">#&gt;   5:     1     4            0         12    0.5666667             3,2,2,0</span></span>
+<span id="cb7-25"><a href="#cb7-25" tabindex="-1"></a><span class="co">#&gt;  ---                                                                     </span></span>
+<span id="cb7-26"><a href="#cb7-26" tabindex="-1"></a><span class="co">#&gt; 155:     3    48            0        212    2.0226282 4,8,9,3,8,1,...[15]</span></span>
+<span id="cb7-27"><a href="#cb7-27" tabindex="-1"></a><span class="co">#&gt; 156:     3    49            0        212    2.0226282 4,8,9,3,8,1,...[15]</span></span>
+<span id="cb7-28"><a href="#cb7-28" tabindex="-1"></a><span class="co">#&gt; 157:     3    50            0        212    2.0226282 4,8,9,3,8,1,...[15]</span></span>
+<span id="cb7-29"><a href="#cb7-29" tabindex="-1"></a><span class="co">#&gt; 158:     3    51            0        212    2.0226282 4,8,9,3,8,1,...[15]</span></span>
+<span id="cb7-30"><a href="#cb7-30" tabindex="-1"></a><span class="co">#&gt; 159:     3    52            0        212    2.0226282 4,8,9,3,8,1,...[15]</span></span>
+<span id="cb7-31"><a href="#cb7-31" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb7-32"><a href="#cb7-32" tabindex="-1"></a><span class="co">#&gt; [[3]]</span></span>
+<span id="cb7-33"><a href="#cb7-33" tabindex="-1"></a><span class="co">#&gt;        sim  week weekly_cases cumulative effective_r0             cases_per_gen</span></span>
+<span id="cb7-34"><a href="#cb7-34" tabindex="-1"></a><span class="co">#&gt;      &lt;int&gt; &lt;int&gt;        &lt;int&gt;      &lt;int&gt;        &lt;num&gt;                    &lt;list&gt;</span></span>
+<span id="cb7-35"><a href="#cb7-35" tabindex="-1"></a><span class="co">#&gt;   1:     1     0           11         11    1.3240702 14,13, 8,16,14,26,...[25]</span></span>
+<span id="cb7-36"><a href="#cb7-36" tabindex="-1"></a><span class="co">#&gt;   2:     1     1           12         23    1.3240702 14,13, 8,16,14,26,...[25]</span></span>
+<span id="cb7-37"><a href="#cb7-37" tabindex="-1"></a><span class="co">#&gt;   3:     1     2           13         36    1.3240702 14,13, 8,16,14,26,...[25]</span></span>
+<span id="cb7-38"><a href="#cb7-38" tabindex="-1"></a><span class="co">#&gt;   4:     1     3            8         44    1.3240702 14,13, 8,16,14,26,...[25]</span></span>
+<span id="cb7-39"><a href="#cb7-39" tabindex="-1"></a><span class="co">#&gt;   5:     1     4            8         52    1.3240702 14,13, 8,16,14,26,...[25]</span></span>
+<span id="cb7-40"><a href="#cb7-40" tabindex="-1"></a><span class="co">#&gt;  ---                                                                           </span></span>
+<span id="cb7-41"><a href="#cb7-41" tabindex="-1"></a><span class="co">#&gt; 155:     3    48            0         12    0.5166667                     4,3,0</span></span>
+<span id="cb7-42"><a href="#cb7-42" tabindex="-1"></a><span class="co">#&gt; 156:     3    49            0         12    0.5166667                     4,3,0</span></span>
+<span id="cb7-43"><a href="#cb7-43" tabindex="-1"></a><span class="co">#&gt; 157:     3    50            0         12    0.5166667                     4,3,0</span></span>
+<span id="cb7-44"><a href="#cb7-44" tabindex="-1"></a><span class="co">#&gt; 158:     3    51            0         12    0.5166667                     4,3,0</span></span>
+<span id="cb7-45"><a href="#cb7-45" tabindex="-1"></a><span class="co">#&gt; 159:     3    52            0         12    0.5166667                     4,3,0</span></span></code></pre></div>
+</div>
+<div id="storing-simulations-with-scenarios" class="section level2">
+<h2>Storing simulations with scenarios</h2>
+<p>In the previous example we constructed the parameter grid and then
+ran the parameter sweep storing the simulated outbreaks in a separate
+object. It can be useful to keep the simulated output together with the
+parameter grid to be able to check which parameters correspond to which
+simulated outbreak.</p>
+<p>In this example we run the same scenario parameter sweep as before
+(again with 3 replicates), but store the simulated outbreak
+<code>data.table</code>s in the same object as the list of scenarios. We
+append the simulation results to the <code>scenario_sims</code>
+<code>data.table</code> and assign them to the <code>sims</code>
+column.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>scenario_sims[, sims <span class="sc">:=</span> <span class="fu">lapply</span>(data, \(x, n) {</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>  <span class="fu">scenario_sim</span>(</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>    <span class="at">n =</span> n,</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>    <span class="at">initial_cases =</span> x<span class="sc">$</span>initial_cases,</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>    <span class="at">offspring =</span> <span class="fu">offspring_opts</span>(</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>      <span class="at">community =</span> \(n) <span class="fu">rnbinom</span>(<span class="at">n =</span> n, <span class="at">mu =</span> x<span class="sc">$</span>r0_community, <span class="at">size =</span> x<span class="sc">$</span>disp_community),</span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a>      <span class="at">isolated =</span> \(n) <span class="fu">rnbinom</span>(<span class="at">n =</span> n, <span class="at">mu =</span> x<span class="sc">$</span>r0_isolated, <span class="at">size =</span> x<span class="sc">$</span>disp_isolated)</span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a>    ),</span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a>    <span class="at">delays =</span> <span class="fu">delay_opts</span>(</span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a>      <span class="at">incubation_period =</span> x<span class="sc">$</span>incubation_period[[<span class="dv">1</span>]],</span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a>      <span class="at">onset_to_isolation =</span> x<span class="sc">$</span>onset_to_isolation[[<span class="dv">1</span>]]</span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a>    ),</span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a>    <span class="at">event_probs =</span> <span class="fu">event_prob_opts</span>(</span>
+<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a>      <span class="at">asymptomatic =</span> x<span class="sc">$</span>prop_asymptomatic,</span>
+<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a>      <span class="at">presymptomatic_transmission =</span> x<span class="sc">$</span>prop_presymptomatic,</span>
+<span id="cb8-16"><a href="#cb8-16" tabindex="-1"></a>      <span class="at">symptomatic_traced =</span> x<span class="sc">$</span>prop_ascertain</span>
+<span id="cb8-17"><a href="#cb8-17" tabindex="-1"></a>    ),</span>
+<span id="cb8-18"><a href="#cb8-18" tabindex="-1"></a>    <span class="at">interventions =</span> <span class="fu">intervention_opts</span>(<span class="at">quarantine =</span> x<span class="sc">$</span>quarantine),</span>
+<span id="cb8-19"><a href="#cb8-19" tabindex="-1"></a>    <span class="at">sim =</span> <span class="fu">sim_opts</span>(<span class="at">cap_max_days =</span> x<span class="sc">$</span>cap_max_days, <span class="at">cap_cases =</span> x<span class="sc">$</span>cap_cases)</span>
+<span id="cb8-20"><a href="#cb8-20" tabindex="-1"></a>  )</span>
+<span id="cb8-21"><a href="#cb8-21" tabindex="-1"></a>  },</span>
+<span id="cb8-22"><a href="#cb8-22" tabindex="-1"></a>  <span class="at">n =</span> n</span>
+<span id="cb8-23"><a href="#cb8-23" tabindex="-1"></a>)]</span>
+<span id="cb8-24"><a href="#cb8-24" tabindex="-1"></a>scenario_sims</span>
+<span id="cb8-25"><a href="#cb8-25" tabindex="-1"></a><span class="co">#&gt;      scenario               data                sims</span></span>
+<span id="cb8-26"><a href="#cb8-26" tabindex="-1"></a><span class="co">#&gt;         &lt;int&gt;             &lt;list&gt;              &lt;list&gt;</span></span>
+<span id="cb8-27"><a href="#cb8-27" tabindex="-1"></a><span class="co">#&gt;   1:        1 &lt;data.table[1x14]&gt; &lt;data.table[159x6]&gt;</span></span>
+<span id="cb8-28"><a href="#cb8-28" tabindex="-1"></a><span class="co">#&gt;   2:        2 &lt;data.table[1x14]&gt; &lt;data.table[159x6]&gt;</span></span>
+<span id="cb8-29"><a href="#cb8-29" tabindex="-1"></a><span class="co">#&gt;   3:        3 &lt;data.table[1x14]&gt; &lt;data.table[159x6]&gt;</span></span>
+<span id="cb8-30"><a href="#cb8-30" tabindex="-1"></a><span class="co">#&gt;   4:        4 &lt;data.table[1x14]&gt; &lt;data.table[159x6]&gt;</span></span>
+<span id="cb8-31"><a href="#cb8-31" tabindex="-1"></a><span class="co">#&gt;   5:        5 &lt;data.table[1x14]&gt; &lt;data.table[159x6]&gt;</span></span>
+<span id="cb8-32"><a href="#cb8-32" tabindex="-1"></a><span class="co">#&gt;  ---                                                </span></span>
+<span id="cb8-33"><a href="#cb8-33" tabindex="-1"></a><span class="co">#&gt; 156:      156 &lt;data.table[1x14]&gt; &lt;data.table[159x6]&gt;</span></span>
+<span id="cb8-34"><a href="#cb8-34" tabindex="-1"></a><span class="co">#&gt; 157:      157 &lt;data.table[1x14]&gt; &lt;data.table[159x6]&gt;</span></span>
+<span id="cb8-35"><a href="#cb8-35" tabindex="-1"></a><span class="co">#&gt; 158:      158 &lt;data.table[1x14]&gt; &lt;data.table[159x6]&gt;</span></span>
+<span id="cb8-36"><a href="#cb8-36" tabindex="-1"></a><span class="co">#&gt; 159:      159 &lt;data.table[1x14]&gt; &lt;data.table[159x6]&gt;</span></span>
+<span id="cb8-37"><a href="#cb8-37" tabindex="-1"></a><span class="co">#&gt; 160:      160 &lt;data.table[1x14]&gt; &lt;data.table[159x6]&gt;</span></span>
+<span id="cb8-38"><a href="#cb8-38" tabindex="-1"></a><span class="fu">head</span>(scenario_sims<span class="sc">$</span>data, <span class="dv">3</span>)</span>
+<span id="cb8-39"><a href="#cb8-39" tabindex="-1"></a><span class="co">#&gt; [[1]]</span></span>
+<span id="cb8-40"><a href="#cb8-40" tabindex="-1"></a><span class="co">#&gt;    r0_community r0_isolated disp_community disp_isolated prop_presymptomatic</span></span>
+<span id="cb8-41"><a href="#cb8-41" tabindex="-1"></a><span class="co">#&gt;           &lt;num&gt;       &lt;num&gt;          &lt;num&gt;         &lt;num&gt;               &lt;num&gt;</span></span>
+<span id="cb8-42"><a href="#cb8-42" tabindex="-1"></a><span class="co">#&gt; 1:          1.1           0           0.16             1                0.01</span></span>
+<span id="cb8-43"><a href="#cb8-43" tabindex="-1"></a><span class="co">#&gt;    prop_asymptomatic prop_ascertain initial_cases quarantine cap_max_days</span></span>
+<span id="cb8-44"><a href="#cb8-44" tabindex="-1"></a><span class="co">#&gt;                &lt;num&gt;          &lt;num&gt;         &lt;num&gt;     &lt;lgcl&gt;        &lt;num&gt;</span></span>
+<span id="cb8-45"><a href="#cb8-45" tabindex="-1"></a><span class="co">#&gt; 1:                 0              0             5      FALSE          365</span></span>
+<span id="cb8-46"><a href="#cb8-46" tabindex="-1"></a><span class="co">#&gt;    cap_cases  delay onset_to_isolation incubation_period</span></span>
+<span id="cb8-47"><a href="#cb8-47" tabindex="-1"></a><span class="co">#&gt;        &lt;num&gt; &lt;char&gt;             &lt;list&gt;            &lt;list&gt;</span></span>
+<span id="cb8-48"><a href="#cb8-48" tabindex="-1"></a><span class="co">#&gt; 1:      5000   SARS      &lt;function[1]&gt;     &lt;function[1]&gt;</span></span>
+<span id="cb8-49"><a href="#cb8-49" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb8-50"><a href="#cb8-50" tabindex="-1"></a><span class="co">#&gt; [[2]]</span></span>
+<span id="cb8-51"><a href="#cb8-51" tabindex="-1"></a><span class="co">#&gt;    r0_community r0_isolated disp_community disp_isolated prop_presymptomatic</span></span>
+<span id="cb8-52"><a href="#cb8-52" tabindex="-1"></a><span class="co">#&gt;           &lt;num&gt;       &lt;num&gt;          &lt;num&gt;         &lt;num&gt;               &lt;num&gt;</span></span>
+<span id="cb8-53"><a href="#cb8-53" tabindex="-1"></a><span class="co">#&gt; 1:          1.1           0           0.16             1                0.01</span></span>
+<span id="cb8-54"><a href="#cb8-54" tabindex="-1"></a><span class="co">#&gt;    prop_asymptomatic prop_ascertain initial_cases quarantine cap_max_days</span></span>
+<span id="cb8-55"><a href="#cb8-55" tabindex="-1"></a><span class="co">#&gt;                &lt;num&gt;          &lt;num&gt;         &lt;num&gt;     &lt;lgcl&gt;        &lt;num&gt;</span></span>
+<span id="cb8-56"><a href="#cb8-56" tabindex="-1"></a><span class="co">#&gt; 1:                 0              0             5      FALSE          365</span></span>
+<span id="cb8-57"><a href="#cb8-57" tabindex="-1"></a><span class="co">#&gt;    cap_cases  delay onset_to_isolation incubation_period</span></span>
+<span id="cb8-58"><a href="#cb8-58" tabindex="-1"></a><span class="co">#&gt;        &lt;num&gt; &lt;char&gt;             &lt;list&gt;            &lt;list&gt;</span></span>
+<span id="cb8-59"><a href="#cb8-59" tabindex="-1"></a><span class="co">#&gt; 1:      5000  Wuhan      &lt;function[1]&gt;     &lt;function[1]&gt;</span></span>
+<span id="cb8-60"><a href="#cb8-60" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb8-61"><a href="#cb8-61" tabindex="-1"></a><span class="co">#&gt; [[3]]</span></span>
+<span id="cb8-62"><a href="#cb8-62" tabindex="-1"></a><span class="co">#&gt;    r0_community r0_isolated disp_community disp_isolated prop_presymptomatic</span></span>
+<span id="cb8-63"><a href="#cb8-63" tabindex="-1"></a><span class="co">#&gt;           &lt;num&gt;       &lt;num&gt;          &lt;num&gt;         &lt;num&gt;               &lt;num&gt;</span></span>
+<span id="cb8-64"><a href="#cb8-64" tabindex="-1"></a><span class="co">#&gt; 1:          1.5           0           0.16             1                0.01</span></span>
+<span id="cb8-65"><a href="#cb8-65" tabindex="-1"></a><span class="co">#&gt;    prop_asymptomatic prop_ascertain initial_cases quarantine cap_max_days</span></span>
+<span id="cb8-66"><a href="#cb8-66" tabindex="-1"></a><span class="co">#&gt;                &lt;num&gt;          &lt;num&gt;         &lt;num&gt;     &lt;lgcl&gt;        &lt;num&gt;</span></span>
+<span id="cb8-67"><a href="#cb8-67" tabindex="-1"></a><span class="co">#&gt; 1:                 0              0             5      FALSE          365</span></span>
+<span id="cb8-68"><a href="#cb8-68" tabindex="-1"></a><span class="co">#&gt;    cap_cases  delay onset_to_isolation incubation_period</span></span>
+<span id="cb8-69"><a href="#cb8-69" tabindex="-1"></a><span class="co">#&gt;        &lt;num&gt; &lt;char&gt;             &lt;list&gt;            &lt;list&gt;</span></span>
+<span id="cb8-70"><a href="#cb8-70" tabindex="-1"></a><span class="co">#&gt; 1:      5000   SARS      &lt;function[1]&gt;     &lt;function[1]&gt;</span></span>
+<span id="cb8-71"><a href="#cb8-71" tabindex="-1"></a><span class="fu">head</span>(scenario_sims<span class="sc">$</span>sims, <span class="dv">3</span>)</span>
+<span id="cb8-72"><a href="#cb8-72" tabindex="-1"></a><span class="co">#&gt; [[1]]</span></span>
+<span id="cb8-73"><a href="#cb8-73" tabindex="-1"></a><span class="co">#&gt;        sim  week weekly_cases cumulative effective_r0 cases_per_gen</span></span>
+<span id="cb8-74"><a href="#cb8-74" tabindex="-1"></a><span class="co">#&gt;      &lt;int&gt; &lt;int&gt;        &lt;int&gt;      &lt;int&gt;        &lt;num&gt;        &lt;list&gt;</span></span>
+<span id="cb8-75"><a href="#cb8-75" tabindex="-1"></a><span class="co">#&gt;   1:     1     0            4          4          0.2           2,0</span></span>
+<span id="cb8-76"><a href="#cb8-76" tabindex="-1"></a><span class="co">#&gt;   2:     1     1            2          6          0.2           2,0</span></span>
+<span id="cb8-77"><a href="#cb8-77" tabindex="-1"></a><span class="co">#&gt;   3:     1     2            1          7          0.2           2,0</span></span>
+<span id="cb8-78"><a href="#cb8-78" tabindex="-1"></a><span class="co">#&gt;   4:     1     3            0          7          0.2           2,0</span></span>
+<span id="cb8-79"><a href="#cb8-79" tabindex="-1"></a><span class="co">#&gt;   5:     1     4            0          7          0.2           2,0</span></span>
+<span id="cb8-80"><a href="#cb8-80" tabindex="-1"></a><span class="co">#&gt;  ---                                                               </span></span>
+<span id="cb8-81"><a href="#cb8-81" tabindex="-1"></a><span class="co">#&gt; 155:     3    48            0          9          0.8       1,1,2,0</span></span>
+<span id="cb8-82"><a href="#cb8-82" tabindex="-1"></a><span class="co">#&gt; 156:     3    49            0          9          0.8       1,1,2,0</span></span>
+<span id="cb8-83"><a href="#cb8-83" tabindex="-1"></a><span class="co">#&gt; 157:     3    50            0          9          0.8       1,1,2,0</span></span>
+<span id="cb8-84"><a href="#cb8-84" tabindex="-1"></a><span class="co">#&gt; 158:     3    51            0          9          0.8       1,1,2,0</span></span>
+<span id="cb8-85"><a href="#cb8-85" tabindex="-1"></a><span class="co">#&gt; 159:     3    52            0          9          0.8       1,1,2,0</span></span>
+<span id="cb8-86"><a href="#cb8-86" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb8-87"><a href="#cb8-87" tabindex="-1"></a><span class="co">#&gt; [[2]]</span></span>
+<span id="cb8-88"><a href="#cb8-88" tabindex="-1"></a><span class="co">#&gt;        sim  week weekly_cases cumulative effective_r0 cases_per_gen</span></span>
+<span id="cb8-89"><a href="#cb8-89" tabindex="-1"></a><span class="co">#&gt;      &lt;int&gt; &lt;int&gt;        &lt;int&gt;      &lt;int&gt;        &lt;num&gt;        &lt;list&gt;</span></span>
+<span id="cb8-90"><a href="#cb8-90" tabindex="-1"></a><span class="co">#&gt;   1:     1     0            3          3            0             0</span></span>
+<span id="cb8-91"><a href="#cb8-91" tabindex="-1"></a><span class="co">#&gt;   2:     1     1            2          5            0             0</span></span>
+<span id="cb8-92"><a href="#cb8-92" tabindex="-1"></a><span class="co">#&gt;   3:     1     2            0          5            0             0</span></span>
+<span id="cb8-93"><a href="#cb8-93" tabindex="-1"></a><span class="co">#&gt;   4:     1     3            0          5            0             0</span></span>
+<span id="cb8-94"><a href="#cb8-94" tabindex="-1"></a><span class="co">#&gt;   5:     1     4            0          5            0             0</span></span>
+<span id="cb8-95"><a href="#cb8-95" tabindex="-1"></a><span class="co">#&gt;  ---                                                               </span></span>
+<span id="cb8-96"><a href="#cb8-96" tabindex="-1"></a><span class="co">#&gt; 155:     3    48            0          5            0             0</span></span>
+<span id="cb8-97"><a href="#cb8-97" tabindex="-1"></a><span class="co">#&gt; 156:     3    49            0          5            0             0</span></span>
+<span id="cb8-98"><a href="#cb8-98" tabindex="-1"></a><span class="co">#&gt; 157:     3    50            0          5            0             0</span></span>
+<span id="cb8-99"><a href="#cb8-99" tabindex="-1"></a><span class="co">#&gt; 158:     3    51            0          5            0             0</span></span>
+<span id="cb8-100"><a href="#cb8-100" tabindex="-1"></a><span class="co">#&gt; 159:     3    52            0          5            0             0</span></span>
+<span id="cb8-101"><a href="#cb8-101" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb8-102"><a href="#cb8-102" tabindex="-1"></a><span class="co">#&gt; [[3]]</span></span>
+<span id="cb8-103"><a href="#cb8-103" tabindex="-1"></a><span class="co">#&gt;        sim  week weekly_cases cumulative effective_r0 cases_per_gen</span></span>
+<span id="cb8-104"><a href="#cb8-104" tabindex="-1"></a><span class="co">#&gt;      &lt;int&gt; &lt;int&gt;        &lt;int&gt;      &lt;int&gt;        &lt;num&gt;        &lt;list&gt;</span></span>
+<span id="cb8-105"><a href="#cb8-105" tabindex="-1"></a><span class="co">#&gt;   1:     1     0            5          5    0.7722222   3,6,5,5,1,0</span></span>
+<span id="cb8-106"><a href="#cb8-106" tabindex="-1"></a><span class="co">#&gt;   2:     1     1           11         16    0.7722222   3,6,5,5,1,0</span></span>
+<span id="cb8-107"><a href="#cb8-107" tabindex="-1"></a><span class="co">#&gt;   3:     1     2            6         22    0.7722222   3,6,5,5,1,0</span></span>
+<span id="cb8-108"><a href="#cb8-108" tabindex="-1"></a><span class="co">#&gt;   4:     1     3            3         25    0.7722222   3,6,5,5,1,0</span></span>
+<span id="cb8-109"><a href="#cb8-109" tabindex="-1"></a><span class="co">#&gt;   5:     1     4            0         25    0.7722222   3,6,5,5,1,0</span></span>
+<span id="cb8-110"><a href="#cb8-110" tabindex="-1"></a><span class="co">#&gt;  ---                                                               </span></span>
+<span id="cb8-111"><a href="#cb8-111" tabindex="-1"></a><span class="co">#&gt; 155:     3    48            0          6    0.1000000           1,0</span></span>
+<span id="cb8-112"><a href="#cb8-112" tabindex="-1"></a><span class="co">#&gt; 156:     3    49            0          6    0.1000000           1,0</span></span>
+<span id="cb8-113"><a href="#cb8-113" tabindex="-1"></a><span class="co">#&gt; 157:     3    50            0          6    0.1000000           1,0</span></span>
+<span id="cb8-114"><a href="#cb8-114" tabindex="-1"></a><span class="co">#&gt; 158:     3    51            0          6    0.1000000           1,0</span></span>
+<span id="cb8-115"><a href="#cb8-115" tabindex="-1"></a><span class="co">#&gt; 159:     3    52            0          6    0.1000000           1,0</span></span></code></pre></div>
+</div>
+<div id="running-scenarios-in-parallel" class="section level2">
+<h2>Running scenarios in parallel</h2>
+<p>Finally, we demonstrate how the above example can be easily run in
+parallel using the <a href="https://www.futureverse.org/"><code>{future}</code> framework</a>.
+We load the <code>{future}</code> and <code>{future.apply}</code> R
+packages for this.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">library</span>(future)</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="fu">library</span>(future.apply)</span></code></pre></div>
+<p>We can replace the <code>lapply()</code> with the
+<code>future.apply::future_lapply()</code> function and then choose how
+to run the analysis in parallel. See <code>?future::plan</code> for
+details.</p>
+<p>Here we show how to run the analysis on 2 separate R sessions running
+in the background.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>future<span class="sc">::</span><span class="fu">plan</span>(<span class="st">&quot;multisession&quot;</span>, <span class="at">workers =</span> <span class="dv">2</span>)</span></code></pre></div>
+<p>Now we re-run the parameter sweep with parallelisation.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>scenario_sims[, sims <span class="sc">:=</span> <span class="fu">future_lapply</span>(data, \(x, n) {</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>  <span class="fu">scenario_sim</span>(</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>    <span class="at">n =</span> n,</span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a>    <span class="at">initial_cases =</span> x<span class="sc">$</span>initial_cases,</span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a>    <span class="at">offspring =</span> <span class="fu">offspring_opts</span>(</span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a>      <span class="at">community =</span> \(n) <span class="fu">rnbinom</span>(<span class="at">n =</span> n, <span class="at">mu =</span> x<span class="sc">$</span>r0_community, <span class="at">size =</span> x<span class="sc">$</span>disp_community),</span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a>      <span class="at">isolated =</span> \(n) <span class="fu">rnbinom</span>(<span class="at">n =</span> n, <span class="at">mu =</span> x<span class="sc">$</span>r0_isolated, <span class="at">size =</span> x<span class="sc">$</span>disp_isolated)</span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a>    ),</span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a>    <span class="at">delays =</span> <span class="fu">delay_opts</span>(</span>
+<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a>      <span class="at">incubation_period =</span> x<span class="sc">$</span>incubation_period[[<span class="dv">1</span>]],</span>
+<span id="cb11-11"><a href="#cb11-11" tabindex="-1"></a>      <span class="at">onset_to_isolation =</span> x<span class="sc">$</span>onset_to_isolation[[<span class="dv">1</span>]]</span>
+<span id="cb11-12"><a href="#cb11-12" tabindex="-1"></a>    ),</span>
+<span id="cb11-13"><a href="#cb11-13" tabindex="-1"></a>    <span class="at">event_probs =</span> <span class="fu">event_prob_opts</span>(</span>
+<span id="cb11-14"><a href="#cb11-14" tabindex="-1"></a>      <span class="at">asymptomatic =</span> x<span class="sc">$</span>prop_asymptomatic,</span>
+<span id="cb11-15"><a href="#cb11-15" tabindex="-1"></a>      <span class="at">presymptomatic_transmission =</span> x<span class="sc">$</span>prop_presymptomatic,</span>
+<span id="cb11-16"><a href="#cb11-16" tabindex="-1"></a>      <span class="at">symptomatic_traced =</span> x<span class="sc">$</span>prop_ascertain</span>
+<span id="cb11-17"><a href="#cb11-17" tabindex="-1"></a>    ),</span>
+<span id="cb11-18"><a href="#cb11-18" tabindex="-1"></a>    <span class="at">interventions =</span> <span class="fu">intervention_opts</span>(<span class="at">quarantine =</span> x<span class="sc">$</span>quarantine),</span>
+<span id="cb11-19"><a href="#cb11-19" tabindex="-1"></a>    <span class="at">sim =</span> <span class="fu">sim_opts</span>(<span class="at">cap_max_days =</span> x<span class="sc">$</span>cap_max_days, <span class="at">cap_cases =</span> x<span class="sc">$</span>cap_cases)</span>
+<span id="cb11-20"><a href="#cb11-20" tabindex="-1"></a>  )</span>
+<span id="cb11-21"><a href="#cb11-21" tabindex="-1"></a>  },</span>
+<span id="cb11-22"><a href="#cb11-22" tabindex="-1"></a>  <span class="at">n =</span> n,</span>
+<span id="cb11-23"><a href="#cb11-23" tabindex="-1"></a>  <span class="at">future.seed =</span> <span class="cn">TRUE</span></span>
+<span id="cb11-24"><a href="#cb11-24" tabindex="-1"></a>)]</span>
+<span id="cb11-25"><a href="#cb11-25" tabindex="-1"></a>scenario_sims</span></code></pre></div>
+<p>Note, we set the <code>future.seed = TRUE</code> to ensure that
+parallel-safe random numbers are produced.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
